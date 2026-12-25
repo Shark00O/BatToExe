@@ -1,0 +1,27 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write # Needed to create the release.
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build
+        shell: cmd
+        run: call build.bat
+      - name: Test
+        shell: powershell
+        run: .\tests\run-tests.ps1
+      - name: Release a new version
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release.sh
