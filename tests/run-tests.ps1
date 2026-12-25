@@ -7,6 +7,8 @@ $root = Join-Path ([IO.Path]::GetTempPath()) ('BatToExe tests ' + [guid]::NewGui
 $temp = Join-Path $root 'temp'
 New-Item -ItemType Directory -Path $temp | Out-Null
 $oldTemp = $env:TEMP, $env:TMP
+$oldInput = [Console]::InputEncoding
+[Console]::InputEncoding = New-Object Text.UTF8Encoding $false   # Otherwise .NET can add a marker to the typed input.
 $env:TEMP = $env:TMP = $temp   # The converted exes unpack here, so leftovers are easy to see.
 $ansi = [Text.Encoding]::GetEncoding(28591)
 $elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -334,6 +336,7 @@ if exist "%~dp0data-result.txt" echo wrote beside exe
 }
 finally {
     $env:TEMP, $env:TMP = $oldTemp
+    [Console]::InputEncoding = $oldInput
     Get-ChildItem -LiteralPath $root -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object IsReadOnly | ForEach-Object { $_.IsReadOnly = $false }
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
 }
